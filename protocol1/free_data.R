@@ -76,4 +76,3 @@ align_plots(free_guide(p_pca, "r"), p_box)
 
 # 4. Default alignment (no legend collection)
 align_plots(p_pca, p_box)
-

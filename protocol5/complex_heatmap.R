@@ -1,0 +1,120 @@
+# Install and load required packages
+install.packages("ComplexHeatmap")
+install.packages("viridis")
+library(ggalign)
+library(ggplot2)
+library(ComplexHeatmap)
+library(viridis)
+
+
+# Load expression data and preprocess
+expr <- readRDS(system.file("extdata", "gene_expression.rds", package = "ComplexHeatmap"))
+mat <- as.matrix(expr[, grep("cell", colnames(expr))])
+base_mean <- rowMeans(mat)
+mat_scaled <- t(apply(mat, 1, scale))
+type <- gsub("s\\d+_", "", colnames(mat))
+
+
+# 1. Create main heatmap with sample annotation
+heat1 <- ggheatmap(mat_scaled) -
+  scheme_align(free_spaces = "l") +
+  scale_y_continuous(breaks = NULL) +
+  scale_fill_viridis_c(option = "magma") +
+  # add dendrogram for this heatmap
+  anno_top() +
+  align_dendro() +
+  # add a block for the heatmap column
+  ggalign(data = type, size = unit(1, "cm")) +
+  geom_tile(aes(y = 1, fill = factor(value))) +
+  scale_y_continuous(breaks = NULL, name = NULL) +
+  scale_fill_brewer(
+    palette = "Set1",
+    name = "type",
+    guide = guide_legend(position = "top")
+  )
+
+
+# 2. Add boxplot of mean expression
+heat2 <- ggheatmap(base_mean, width = unit(2, "cm")) +
+  scale_y_continuous(breaks = NULL) +
+  scale_x_continuous(name = "base mean", breaks = FALSE) +
+  scale_fill_gradientn(colours = c("#2600D1FF", "white", "#EE3F3FFF")) +
+  # set the active context of the heatmap to the top
+  anno_top(size = unit(4, "cm")) +
+  # add box plot in the heatmap top
+  ggalign() +
+  geom_boxplot(aes(y = value, fill = factor(.extra_panel))) +
+  scale_x_continuous(expand = expansion(), breaks = NULL) +
+  scale_fill_brewer(
+    palette = "Dark2",
+    name = "base mean",
+    guide = guide_legend(position = "top")
+  ) +
+  theme(axis.title.y = element_blank())
+
+
+# 3. Add stacked barplot for clinical groups
+heat3 <- ggheatmap(expr$type, width = unit(2, "cm")) +
+  scale_fill_brewer(palette = "Set3", name = "gene type") +
+  scale_x_continuous(breaks = NULL, name = "gene type") +
+  # add barplot in the top annotation, and remove the spaces in the y-axis
+  anno_top() -
+  scheme_align(free_spaces = "lr") +
+  ggalign() +
+  geom_bar(aes(.extra_panel, fill = factor(value)), position = position_fill()) +
+  scale_y_continuous(expand = expansion()) +
+  scale_fill_brewer(
+    palette = "Set3",
+    name = "gene type",
+    guide = "none"
+  ) -
+  scheme_theme(plot.margin = margin())
+
+
+# 4. Stack main heatmap and scatter plot
+stack_alignh(mat_scaled) +
+  # add a heatmap plot in the stack
+  heat1 +
+  # we move into the stack layout
+  stack_active() +
+  # add a point plot
+  ggalign(data = expr$length, size = unit(2, "cm")) +
+  geom_point(aes(x = value)) +
+  labs(x = "length") +
+  theme(
+    panel.border = element_rect(fill = NA),
+    axis.text.x = element_text(angle = -60, hjust = 0)
+  )
+
+
+# 5. Build multi-track stacked complex heatmap
+stack_alignh(mat_scaled) +
+  stack_active(sizes = c(0.2, 1, 1)) +
+  # group stack rows into 5 groups
+  align_hclust(k = 5L) +
+  # add a block plot for each group in the stack
+  ggalign(size = unit(1, "cm"), data = NULL) +
+  geom_tile(aes(x = 1, fill = factor(.panel))) +
+  scale_fill_brewer(palette = "Dark2", name = "Hclust group") +
+  scale_x_continuous(breaks = NULL, name = NULL) +
+  # add a heatmap plot in the stack
+  heat1 +
+  # add another heatmap in the stack
+  heat2 +
+  # we move into the stack layout
+  stack_active() +
+  # add a point plot
+  ggalign(data = expr$length, size = unit(2, "cm")) +
+  geom_point(aes(x = value)) +
+  labs(x = "length") +
+  theme(
+    panel.border = element_rect(fill = NA),
+    axis.text.x = element_text(angle = -60, hjust = 0)
+  ) +
+  # add another heatmap
+  heat3 &
+  theme(
+    plot.background = element_blank(),
+    panel.background = element_blank(),
+    legend.background = element_blank()
+  )

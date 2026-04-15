@@ -61,6 +61,10 @@ p_box <- ggplot(box_df, aes(group, expr, fill = group)) +
   theme_bw() +
   theme(legend.position = "none", panel.grid.major.x = element_blank())
 
+# Create version with legend for alignment tests
+p_box_with_legend <- p_box +
+  theme(legend.position = "left")
+
 
 # 1. Basic alignment
 align_plots(p_pca, p_box, ncol = 1L, widths = c(1.2, 1))
@@ -70,9 +74,14 @@ align_plots(p_pca, p_box, ncol = 1L, widths = c(1.2, 1))
 align_plots(p_pca, free_align(p_box, axes = "r"), ncol = 1L)
 
 
-# 3. Free guide (collect legend to the right)
-align_plots(free_guide(p_pca, "r"), p_box)
+# 3. Default alignment
+align_plots(p_pca, p_box_with_legend)
 
 
-# 4. Default alignment (no legend collection)
-align_plots(p_pca, p_box)
+# 4. Global legend control
+align_plots(p_pca, p_box_with_legend, guides = "lr")
+
+
+# 5. Individual guide control
+align_plots(p_pca, free_guide(p_box_with_legend, "l"))
+

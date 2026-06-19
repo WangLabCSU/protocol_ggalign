@@ -144,10 +144,10 @@ stack_crossh(t(pathway_mat), sizes = c(0.1, 1, 1)) -
 
 
 # 2. Add cross‑connections and gene heatmap
-stack_crossh(t(pathway_mat), sizes = c(0.1, 1, 1)) -
+a <- stack_crossh(t(pathway_mat), sizes = c(0.1, 1, 1)) -
   scheme_theme(plot.margin = margin(), panel.background = element_blank()) +
   ggheatmap(~ .x[, metadata$project == "Low_grade"]) +
-  scale_fill_viridis_c(name = "Expression", option = "plasma") +
+  scale_fill_viridis_c(name = "Pathway mean expression", option = "plasma") +
   theme_no_axes("x") +
   anno_top() - scheme_align(free_spaces = "lr") +
   align_dendro(aes(color = branch), k = 3L) +
@@ -183,7 +183,7 @@ stack_crossh(t(pathway_mat), sizes = c(0.1, 1, 1)) -
   xlab(NULL) + scale_fill_brewer(palette = "Set1", guide = "none") +
   facet_grid(scales = "free_y", space = "free_y") +
   ggheatmap(~ .x[, metadata$project == "High_grade"]) +
-  scale_fill_viridis_c(name = "Expression", option = "plasma") +
+  scale_fill_viridis_c(name = "Pathway mean expression", option = "plasma") +
   theme_no_axes() + theme(plot.margin = margin()) +
   anno_top() - scheme_align(free_spaces = "lr") +
   align_dendro(aes(color = branch), k = 3L) +
@@ -220,7 +220,7 @@ stack_crossh(t(pathway_mat), sizes = c(0.1, 1, 1)) -
   ) +
   # add gene heatmap
   ggheatmap() +
-  scale_fill_viridis_c(name = "Expression", option = "plasma") +
+  scale_fill_viridis_c(name = "Gene expression", option = "viridis") +
   scale_y_continuous(position = "right") +
   theme_no_axes("x") +
   theme(panel.border = element_rect(fill = NA), axis.text.y = element_text(size = 8)) +
@@ -230,3 +230,4 @@ stack_crossh(t(pathway_mat), sizes = c(0.1, 1, 1)) -
   ggtitle("Gene expression") +
   scale_color_brewer(palette = "Set1", name = "Group") +
   no_expansion("y") + theme_no_axes("y")
+

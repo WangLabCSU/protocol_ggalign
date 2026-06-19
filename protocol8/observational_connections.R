@@ -144,7 +144,7 @@ stack_crossh(t(pathway_mat), sizes = c(0.1, 1, 1)) -
 
 
 # 2. Add cross‑connections and gene heatmap
-a <- stack_crossh(t(pathway_mat), sizes = c(0.1, 1, 1)) -
+stack_crossh(t(pathway_mat), sizes = c(0.1, 1, 1)) -
   scheme_theme(plot.margin = margin(), panel.background = element_blank()) +
   ggheatmap(~ .x[, metadata$project == "Low_grade"]) +
   scale_fill_viridis_c(name = "Pathway mean expression", option = "plasma") +

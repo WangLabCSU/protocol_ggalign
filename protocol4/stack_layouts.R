@@ -22,7 +22,7 @@ stack_discretev(expr_scaled) +
   theme(axis.text.x = element_text(angle = -60, hjust = 0)) +
   anno_left() +
   align_dendro(aes(color = .panel), k = 3L) +
-  scale_color_brewer(palette = "Dark2", name = "Gene Cluster")
+  scale_color_brewer(palette = "Dark2", name = "Sample Cluster")
 
 
 # 2. Add right bar chart showing row sums
@@ -31,7 +31,7 @@ stack_discretev(expr_scaled) +
   theme(axis.text.x = element_text(angle = -60, hjust = 0)) +
   anno_left() +
   align_dendro(aes(color = .panel), k = 3L) +
-  scale_color_brewer(palette = "Dark2", name = "Gene Cluster") +
+  scale_color_brewer(palette = "Dark2", name = "Sample Cluster") +
   anno_right() +
   ggalign(data = rowSums) +
   geom_bar(aes(value, fill = .panel), orientation = "y", stat = "identity")
@@ -43,7 +43,7 @@ stack_discretev(expr_scaled, sizes = c(1, 2, 1)) +
   theme(axis.text.x = element_text(angle = -60, hjust = 0)) +
   anno_left() +
   align_dendro(aes(color = .panel), k = 3L) +
-  scale_color_brewer(palette = "Dark2", name = "Gene Cluster") +
+  scale_color_brewer(palette = "Dark2", name = "Sample Cluster") +
   anno_right() +
   ggalign(data = rowSums) +
   geom_bar(aes(value, fill = .panel), orientation = "y", stat = "identity") +
